@@ -2,12 +2,12 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mini PDF Split - Divisor de Páginas de Livros</title>
     <meta name="description" content="Divida páginas duplas de PDFs digitalizados de forma automática e gratuita." />
-    <script type="module" crossorigin src="/mini-pdf-split/assets/index-DepzqsCB.js"></script>
-    <link rel="stylesheet" crossorigin href="/mini-pdf-split/assets/index-CTInQq4z.css">
+    <script type="module" crossorigin src="/mini-pdf-split/assets/index-CK8ybBgy.js"></script>
+    <link rel="stylesheet" crossorigin href="/mini-pdf-split/assets/index-BKB59ykQ.css">
   </head>
   <body>
     <div id="app">
@@ -23,7 +23,7 @@
 
       <main>
         <div class="card glass">
-          <div id="drop-zone" class="drop-zone">
+          <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Selecionar ou arrastar arquivo PDF">
             <input type="file" id="file-input" accept="application/pdf" hidden />
             <div class="drop-zone-content">
               <i data-lucide="upload-cloud" class="upload-icon"></i>
@@ -37,10 +37,48 @@
               <i data-lucide="file-text"></i>
               <span id="file-name">nome-do-arquivo.pdf</span>
               <span id="file-size" class="badge">0 MB</span>
+              <span id="file-pages" class="badge badge-muted hidden"></span>
             </div>
-            <button id="remove-file" class="btn-icon">
+            <button type="button" id="remove-file" class="btn-icon" aria-label="Remover arquivo selecionado">
               <i data-lucide="x"></i>
             </button>
+          </div>
+
+          <div id="preview-section" class="preview-section hidden">
+            <div class="preview-header">
+              <span class="preview-title">Pré-visualização</span>
+              <div class="preview-nav">
+                <button type="button" id="preview-prev" class="btn-icon" aria-label="Página anterior">
+                  <i data-lucide="chevron-left"></i>
+                </button>
+                <span id="preview-page-info" class="preview-page-info">Página 1 de 1</span>
+                <button type="button" id="preview-next" class="btn-icon" aria-label="Próxima página">
+                  <i data-lucide="chevron-right"></i>
+                </button>
+              </div>
+            </div>
+            <div class="preview-canvas-wrap">
+              <div id="preview-stage" class="preview-stage">
+                <canvas id="preview-canvas"></canvas>
+                <div id="preview-cut-line" class="preview-cut-line"></div>
+                <span id="preview-badge-1" class="preview-badge">1</span>
+                <span id="preview-badge-2" class="preview-badge">2</span>
+                <div id="preview-skip-banner" class="preview-skip-banner hidden"></div>
+              </div>
+            </div>
+            <p id="preview-error" class="preview-error hidden"></p>
+            <div class="ratio-control">
+              <div class="ratio-header">
+                <label for="split-ratio">Posição do Corte</label>
+                <span id="split-ratio-value" class="ratio-value">50%</span>
+              </div>
+              <div class="ratio-inputs">
+                <input type="range" id="split-ratio" min="40" max="60" value="50" step="1" class="range-slider" />
+                <button type="button" id="split-ratio-reset" class="btn-reset" title="Voltar para 50%" aria-label="Restaurar corte para 50%">
+                  <i data-lucide="rotate-ccw"></i> 50%
+                </button>
+              </div>
+            </div>
           </div>
 
           <div class="options-grid">
@@ -64,28 +102,54 @@
               </div>
             </div>
 
-            <div class="option-group" style="margin-top: 1rem;">
-              <label>Rotação (Antes de Cortar)</label>
-              <select id="rotation-angle" class="select-input">
-                <option value="0">Sem rotação</option>
-                <option value="90">90° (Horário)</option>
-                <option value="270">90° (Anti-horário)</option>
-                <option value="180">180° (Invertido)</option>
-              </select>
+            <div class="option-group">
+              <label for="rotation-angle">Rotação (Antes de Cortar)</label>
+              <div class="select-wrapper">
+                <select id="rotation-angle" class="select-input">
+                  <option value="0">Sem rotação</option>
+                  <option value="90">90° (Horário)</option>
+                  <option value="270">90° (Anti-horário)</option>
+                  <option value="180">180° (Invertido)</option>
+                </select>
+                <i data-lucide="chevron-down" class="select-chevron"></i>
+              </div>
             </div>
-            
+
             <div class="option-group checkbox-group">
-              <label class="checkbox-card">
-                <input type="checkbox" id="skip-first-page" checked />
-                <div class="checkbox-content">
-                  <i data-lucide="file-badge-2"></i>
-                  <span>Não cortar a primeira página (Capa)</span>
-                </div>
-              </label>
+              <div class="checkbox-grid">
+                <label class="checkbox-card">
+                  <input type="checkbox" id="skip-first-page" checked />
+                  <div class="checkbox-content">
+                    <i data-lucide="file-badge-2"></i>
+                    <span>Não cortar primeira página (Capa)</span>
+                  </div>
+                </label>
+                <label class="checkbox-card">
+                  <input type="checkbox" id="skip-last-page" />
+                  <div class="checkbox-content">
+                    <i data-lucide="book-marked"></i>
+                    <span>Não cortar última página (Contracapa)</span>
+                  </div>
+                </label>
+                <label class="checkbox-card">
+                  <input type="checkbox" id="auto-skip-single" />
+                  <div class="checkbox-content">
+                    <i data-lucide="sparkles"></i>
+                    <span>Pular páginas simples (Auto-detectar)</span>
+                  </div>
+                </label>
+                <label class="checkbox-card" id="rtl-card">
+                  <input type="checkbox" id="rtl-order" />
+                  <div class="checkbox-content">
+                    <i data-lucide="arrow-left-right"></i>
+                    <span>Ordem Direita → Esquerda (Mangá)</span>
+                  </div>
+                </label>
+              </div>
             </div>
           </div>
 
-          <button id="process-btn" class="btn-primary" disabled>
+          <button type="button" id="process-btn" class="btn-primary" disabled>
             <i data-lucide="scissors"></i>
             Processar e Baixar
           </button>
@@ -94,7 +158,7 @@
             <div class="progress-bar">
               <div id="progress-fill" class="progress-fill"></div>
             </div>
-            <p id="progress-status">Processando páginas...</p>
+            <p id="progress-status" aria-live="polite">Processando páginas...</p>
           </div>
         </div>
 
