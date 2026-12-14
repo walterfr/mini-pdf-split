@@ -1,21 +1,19 @@
 # Mini PDF Split 📚✂️
 
-Uma ferramenta moderna, rápida e privada para dividir páginas duplas de PDFs digitalizados (comum em livros digitalizados "abertos").
+Ferramenta web rápida e privada para dividir páginas duplas de PDFs digitalizados (como livros escaneados abertos) em páginas individuais sequenciais.
 
-![Mini PDF Split Preview](https://raw.githubusercontent.com/walterfr/mini-pdf-split/main/public/preview-placeholder.png) <!-- Nota: Você pode substituir por um screenshot real depois -->
+🔗 **Demo ao vivo:** [https://walterfr.github.io/mini-pdf-split/](https://walterfr.github.io/mini-pdf-split/)
 
 ## ✨ Funcionalidades
 
-- **Divisão Inteligente**: Transforma 1 página de PDF (com 2 páginas do livro) em 2 páginas individuais sequenciais.
-- **Privacidade Total**: O processamento é feito 100% no seu navegador usando `pdf-lib`. Seus arquivos nunca são enviados para um servidor.
-- **Interface Premium**: Design moderno com *Glassmorphism*, modo escuro e animações fluidas.
-- **Suporte a Cortes**:
-  - **Vertical (Livros)**: Divide a página ao meio na vertical.
-  - **Horizontal**: Útil para documentos digitalizados em paisagem.
+- **Corte sem perda de qualidade**: Divisão **vertical** (estilo livro) e **horizontal** (paisagem) via `CropBox` + `MediaBox`, preservando resolução original e texto selecionável.
+- **Pré-visualização interativa**: Renderização das páginas com linha de corte ajustável (**40% a 60%**) e indicador da ordem das páginas resultantes.
+- **Rotação antes do corte**: Suporte a **0°**, **90° horário**, **90° anti-horário** e **180°**, respeitando a rotação pré-existente do PDF.
+- **Detecção e exceções de páginas**: Opções para pular a primeira página (**Capa**), pular a última página (**Contracapa**) e **autodetectar páginas simples** (retrato).
+- **Ordem de leitura**: Suporte a leitura padrão (Esquerda → Direita) e **Direita → Esquerda (Mangá/RTL)**.
+- **Privacidade total**: Processamento **100% local no navegador** (`pdf-lib` + `pdfjs-dist`); nenhum arquivo é enviado a servidores.
 
 ## 🚀 Como Executar
-
-Se você quiser rodar o projeto localmente para desenvolvimento:
 
 1. **Instale as dependências**:
    ```bash
@@ -27,15 +25,23 @@ Se você quiser rodar o projeto localmente para desenvolvimento:
    npm run dev
    ```
 
-3. **Acesse no navegador**:
-   Abra o link exibido no terminal (geralmente `http://localhost:5173`).
+3. **Gere o build de produção**:
+   ```bash
+   npm run build
+   ```
+
+4. **Publique no GitHub Pages**:
+   ```bash
+   npm run deploy
+   ```
 
 ## 🛠️ Tecnologias
 
-- [Vite](https://vitejs.dev/) - Build tool ultra-rápida.
-- [pdf-lib](https://pdf-lib.js.org/) - Manipulação de PDF potente no lado do cliente.
-- [Lucide Icons](https://lucide.dev/) - Ícones consistentes e bonitos.
-- [Vanilla CSS] - Design personalizado sem frameworks pesados.
+- [Vite](https://vitejs.dev/) - Bundler e servidor de desenvolvimento.
+- [pdf-lib](https://pdf-lib.js.org/) - Manipulação de PDF no navegador.
+- [PDF.js (`pdfjs-dist`)](https://mozilla.github.io/pdf.js/) - Renderização de pré-visualização das páginas.
+- [Lucide Icons](https://lucide.dev/) - Ícones da interface.
+- Vanilla CSS - Estilização leve sem frameworks pesados.
 
 ---
 
